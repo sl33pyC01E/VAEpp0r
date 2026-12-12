@@ -1,13 +1,11 @@
 # VAEpp0r
-Variable Auto Encoder: procedural priors, zero real
+Causal video autoencoders with procedural synthetic-data pretraining
 <img width="1490" height="423" alt="training_data1" src="https://github.com/user-attachments/assets/4e4531aa-9ade-4f04-817f-de3c76127fae" />
 <img width="1488" height="422" alt="training_data2" src="https://github.com/user-attachments/assets/a9ed4dfa-8c34-4e5e-a9e0-91acb4ce3768" />
 
-*No dataset? No problem.*
+The [static](training/train_static.py) and [temporal](training/train_video.py) training entry points support pretraining from procedurally generated images and clips. The generator provides controllable shape composition, scene templates, mathematical patterns, and physics-driven motion.
 
-Procedural synthetic data pretraining for causal temporal video autoencoders.
-
-VAEpp0r trains a video VAE entirely on procedurally generated data -- zero real images required. The generator produces structured synthetic images and video clips with controllable shape composition, scene templates, mathematical patterns, and physics-driven motion. A VAE trained on this synthetic data achieves **pixel-perfect out-of-distribution reconstruction** on real video after temporal training, closing ~90% of the domain gap before any real data is introduced.
+The videos below are qualitative reconstruction examples, including one real clip reported as unseen during training. They show transfer beyond the synthetic generator, not pixel-exact reconstruction or a quantified reduction in the synthetic-to-real gap. The repository does not include a held-out real-video benchmark that would establish either claim.
 
 https://github.com/user-attachments/assets/c1cf2996-5148-4e41-bd4f-80eff7d2b278
 
@@ -32,7 +30,7 @@ Original architecture built on [TAEHV](https://github.com/madebyollin/taehv). Pr
 - Configurable latent channels (3-32), encoder/decoder widths
 - Optional DC-AE residual shortcuts, spatial linear attention, GroupNorm
 - Optional Haar wavelet 2x/4x spatial pre-compression
-- Optional FSQ post-hoc quantization (via `experiments/fsq.py`)
+- Optional FSQ quantization (see [`core/fsq.py`](core/fsq.py))
 - Flatten/Deflatten bottleneck for 1D latent serialization (downstream world models)
 
 ### MiniVAE3D (causal 3D, Cosmos-style)
@@ -43,7 +41,7 @@ Native 5D tensor architecture `(B, C, T, H, W)` with learned temporal kernels at
 - **Factorized res blocks** — spatial `(1,3,3)` then temporal `(3,1,1)` convs, sequential not fused
 - **Causal temporal attention** at bottleneck — lower-triangular mask, per-spatial-location
 - **Hybrid down/up sampling** — strided conv + avg pool, summed (more stable gradients than pure conv)
-- **Optional 3D Haar patcher** — lossless 8x per level (spatial 2x2 + temporal 2x), acts as a free frequency-domain front-end
+- **Optional 3D Haar patcher** — rearranges each 2×2×2 space-time block into eight coefficient channels. It reduces grid positions eightfold per level but does not reduce the coefficient count; the transform is invertible up to floating-point roundoff, not evidence of lossless VAE reconstruction (see [`core/model.py`](core/model.py)).
 - **Optional residual FSQ** — N stacked FSQuantizer stages each operating on the residual of the previous, no codebook (deterministic `round()` + straight-through gradient)
 
 ### Parameter counts
@@ -61,7 +59,7 @@ All values are for RGB input/output (3 channels in, 3 channels out). Total compr
 | **MiniVAE3D Large** | 128 | 1,2,4,4 | 2 lvl | yes (4 stage) | 16s × 8t | 98.0M |
 | Cosmos-Tokenize1-DV8x16x16 (NVIDIA) | 128 | 1,2,4,4 | 2 lvl | yes (4 stage) | 16s × 8t | 105M |
 
-The Large preset is deliberately configured to nearly match Cosmos at the same compression ratio, so you can run apples-to-apples comparisons on your own data.
+The Large preset is deliberately configured to nearly match Cosmos at the same compression ratio, for experiments at similar nominal rate. The table is a configuration comparison, not evidence of matched bitrate, reconstruction quality, or runtime.
 
 ## Procedural Generator
 
@@ -116,8 +114,6 @@ Tkinter desktop app with nested tab layout:
 
 All tabs support disco quadrant mode, resume from checkpoint, and auto-save inference outputs.
 
-## Usage
-
 ## Setup
 
 ```bash
@@ -126,8 +122,9 @@ setup.bat
 
 # Manual
 python -m venv venv
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
-pip install -r requirements.txt
+# Activate it: Windows PowerShell .\venv\Scripts\Activate.ps1; POSIX source venv/bin/activate
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -r requirements.txt
 ```
 
 ## Usage
@@ -161,7 +158,7 @@ gui.bat                 # Launch GUI
 requirements.txt
 
 core/                   # Core modules
-  generator.py          # Procedural image/video generator
+  generator/            # Procedural image/video generator
   patterns.py           # 38 mathematical pattern generators
   pattern_collage.py    # Pattern combination operations
   model.py              # MiniVAE architecture
