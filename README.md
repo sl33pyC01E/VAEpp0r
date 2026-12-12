@@ -1,22 +1,23 @@
 # VAEpp0r
-Causal video autoencoders with procedural synthetic-data pretraining
-<img width="1490" height="423" alt="training_data1" src="https://github.com/user-attachments/assets/4e4531aa-9ade-4f04-817f-de3c76127fae" />
-<img width="1488" height="422" alt="training_data2" src="https://github.com/user-attachments/assets/a9ed4dfa-8c34-4e5e-a9e0-91acb4ce3768" />
 
-The [static](training/train_static.py) and [temporal](training/train_video.py) training entry points support pretraining from procedurally generated images and clips. The generator provides controllable shape composition, scene templates, mathematical patterns, and physics-driven motion.
+I built a causal video autoencoder and a procedural training pipeline to test how far synthetic clips could take a compact codec.
 
-The videos below are qualitative reconstruction examples, including one real clip reported as unseen during training. They show transfer beyond the synthetic generator, not pixel-exact reconstruction or a quantified reduction in the synthetic-to-real gap. The repository does not include a held-out real-video benchmark that would establish either claim.
+**Example result:** The clip below is a side-by-side reconstruction of real footage using a model trained on procedural clips. The left is the source; the right is the reconstruction from a 3-channel latent with 8× spatial and 4× temporal downsampling. This is one qualitative example, not a held-out benchmark or a claim of lossless reconstruction.
 
 https://github.com/user-attachments/assets/c1cf2996-5148-4e41-bd4f-80eff7d2b278
 
-> **Left:** Ground truth Samsung phone ad footage (never seen during training). **Right:** VAE reconstruction from 3-channel latent at 8x spatial + 4x temporal compression. Trained exclusively on procedural synthetic data.
+**Why it matters:** A world model has to predict whatever its codec preserves. This experiment makes it easy to see what survived compression before putting a dynamics model on top.
+
+## Training examples
+
+The [static](training/train_static.py) and [temporal](training/train_video.py) trainers use generated shapes, patterns, and motion.
+
+<img width="1490" height="423" alt="Examples of procedural training data" src="https://github.com/user-attachments/assets/4e4531aa-9ade-4f04-817f-de3c76127fae" />
+<img width="1488" height="422" alt="More examples of procedural training data" src="https://github.com/user-attachments/assets/a9ed4dfa-8c34-4e5e-a9e0-91acb4ce3768" />
 
 https://github.com/user-attachments/assets/8b2cbde3-8ad3-4c39-abf1-2c5f3cfcdb01
 
-> **Left:** Ground truth training data; procedurally generated prior soup. **Right:** VAE reconstruction from 3-channel latent at 8x spatial + 4x temporal compression.
-
-
-
+Above: procedurally generated training footage on the left, codec reconstruction on the right.
 
 ## Architecture
 
